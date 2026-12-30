@@ -25,14 +25,14 @@
       "id": "F04",
       "nome": "API de parceiros",
       "wave": 4,
-      "status": "não iniciada",
+      "status": "em andamento",
       "relatorio": null
     },
     {
       "id": "F05",
       "nome": "Cancelamento de evento",
       "wave": 4,
-      "status": "não iniciada",
+      "status": "em andamento",
       "relatorio": null
     },
     {
