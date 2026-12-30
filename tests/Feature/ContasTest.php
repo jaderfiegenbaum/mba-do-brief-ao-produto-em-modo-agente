@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\User;
 use Database\Seeders\DatabaseSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -49,6 +50,7 @@ class ContasTest extends TestCase
             'e-mail inválido' => [['email' => 'ana'], 'email'],
             'sem senha' => [['password' => ''], 'password'],
             'senha curta' => [['password' => '123'], 'password'],
+            'senha com mais de 72 bytes' => [['password' => str_repeat('á', 40)], 'password'],
         ];
     }
 
@@ -58,6 +60,25 @@ class ContasTest extends TestCase
 
         $this->post('/cadastro', self::DADOS)->assertSessionHasErrors('email');
         $this->assertDatabaseCount('users', 1);
+    }
+
+    public function test_cadastro_simultaneo_com_o_mesmo_email_mostra_erro(): void
+    {
+        User::creating(fn (User $user) => DB::table('users')->insert([
+            'name' => 'Outra', 'email' => $user->email, 'password' => 'x',
+        ]));
+
+        $this->post('/cadastro', self::DADOS)->assertSessionHasErrors('email');
+        $this->assertGuest();
+    }
+
+    public function test_email_em_formato_de_lista_nao_quebra_as_paginas(): void
+    {
+        foreach (['/cadastro', '/entrar'] as $pagina) {
+            $this->from($pagina)->followingRedirects()
+                ->post($pagina, ['name' => ['x'], 'email' => ['x'], 'password' => 'senha-da-ana'])
+                ->assertOk();
+        }
     }
 
     public function test_rejeita_senha_errada(): void

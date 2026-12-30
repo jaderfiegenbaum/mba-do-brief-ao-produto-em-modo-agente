@@ -3,9 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use Closure;
+use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
@@ -19,15 +22,22 @@ class ContaController extends Controller
 
     public function cadastrar(Request $request): RedirectResponse
     {
-        $this->normalizarEmail($request);
+        $this->normalizar($request);
 
         $dados = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'max:72'],
+            'password' => ['required', 'string', 'min:8', $this->cabeNoBcrypt(...)],
         ]);
 
-        Auth::login(User::create($dados));
+        try {
+            $user = DB::transaction(fn () => User::create($dados));
+        } catch (UniqueConstraintViolationException) {
+            // Dois envios ao mesmo tempo passam pela validação, e o banco barra o segundo.
+            throw ValidationException::withMessages(['email' => 'Este e-mail já está em uso.']);
+        }
+
+        Auth::login($user);
         $request->session()->regenerate();
 
         return redirect('/');
@@ -40,7 +50,7 @@ class ContaController extends Controller
 
     public function entrar(Request $request): RedirectResponse
     {
-        $this->normalizarEmail($request);
+        $this->normalizar($request);
 
         $credenciais = $request->validate([
             'email' => ['required', 'string'],
@@ -65,10 +75,23 @@ class ContaController extends Controller
         return redirect('/');
     }
 
-    private function normalizarEmail(Request $request): void
+    /** Descarta valores que não são texto e deixa o e-mail em minúsculas. */
+    private function normalizar(Request $request): void
     {
-        if (is_string($request->input('email'))) {
-            $request->merge(['email' => Str::lower($request->input('email'))]);
+        foreach (['name', 'email'] as $campo) {
+            if (! is_string($request->input($campo))) {
+                $request->merge([$campo => null]);
+            }
+        }
+
+        $request->merge(['email' => Str::lower($request->input('email') ?? '')]);
+    }
+
+    /** O bcrypt ignora o que passa de 72 bytes, e letras acentuadas ocupam mais de um. */
+    private function cabeNoBcrypt(string $campo, mixed $valor, Closure $falhar): void
+    {
+        if (is_string($valor) && strlen($valor) > 72) {
+            $falhar('A senha é longa demais.');
         }
     }
 }
