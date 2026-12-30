@@ -1,7 +1,10 @@
 <?php
 
 use App\Http\Controllers\ContaController;
+use App\Http\Controllers\EventoController;
 use Illuminate\Support\Facades\Route;
+
+Route::pattern('evento', 'evt_[a-z0-9]{12}');
 
 Route::view('/', 'vitrine')->name('vitrine');
 
@@ -15,5 +18,8 @@ Route::middleware('guest')->group(function () {
 Route::post('/sair', [ContaController::class, 'sair'])->middleware('auth')->name('sair');
 
 Route::middleware('organizador')->prefix('organizador')->group(function () {
-    Route::view('/', 'organizador.inicio')->name('organizador');
+    Route::get('/', [EventoController::class, 'lista'])->name('organizador');
+    Route::get('/eventos/novo', [EventoController::class, 'novo'])->name('organizador.evento.novo');
+    Route::post('/eventos', [EventoController::class, 'criar'])->name('organizador.evento.criar');
+    Route::get('/eventos/{evento}', [EventoController::class, 'gestao'])->name('organizador.evento');
 });
