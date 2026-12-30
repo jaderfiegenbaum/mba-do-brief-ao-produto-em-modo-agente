@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CheckinController;
 use App\Http\Controllers\ContaController;
 use App\Http\Controllers\EventoController;
 use App\Http\Controllers\IngressoController;
@@ -33,4 +34,5 @@ Route::middleware('organizador')->prefix('organizador')->group(function () {
     Route::put('/eventos/{evento}', [EventoController::class, 'editar'])->name('organizador.evento.editar');
     Route::post('/eventos/{evento}/publicar', [EventoController::class, 'publicar'])->name('organizador.evento.publicar');
     Route::post('/eventos/{evento}/cancelar', [EventoController::class, 'cancelar'])->name('organizador.evento.cancelar');
+    Route::post('/eventos/{evento}/check-in', [CheckinController::class, 'conferir'])->name('organizador.evento.checkin');
 });
