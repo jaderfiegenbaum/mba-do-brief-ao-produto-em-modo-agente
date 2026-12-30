@@ -1,0 +1,50 @@
+name: ${CATRACA_PROJETO:-catraca}
+
+services:
+  app:
+    build: .
+    ports:
+      - "${CATRACA_PORTA:-8600}:8080"
+    environment:
+      APP_NAME: Catraca
+      APP_ENV: local
+      APP_DEBUG: "false"
+      # Chave usada só no ambiente local. Não protege nada de verdade.
+      APP_KEY: base64:L3x2gBgFWZ40iaNBTyHCT2eoqKzrR1fC/O+8vrW9sWs=
+      APP_URL: http://localhost:${CATRACA_PORTA:-8600}
+      SERVER_NAME: ":8080"
+      LOG_CHANNEL: stderr
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: catraca
+      DB_USERNAME: catraca
+      DB_PASSWORD: catraca
+      SESSION_DRIVER: database
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/up"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: catraca
+      POSTGRES_USER: catraca
+      POSTGRES_PASSWORD: catraca
+    volumes:
+      - dados:/var/lib/postgresql/data
+    healthcheck:
+      # Pela rede, porque na primeira subida o Postgres responde no socket antes de estar pronto.
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "catraca"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
+
+volumes:
+  dados:

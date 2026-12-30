@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# Confere a formatação e roda os testes em um banco descartável.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+compose() { docker compose --file docker-compose.gates.yml "$@"; }
+trap 'compose down --volumes --remove-orphans >/dev/null 2>&1' EXIT
+
+compose build --quiet testes
+compose run --rm testes
+
+echo "Gates OK"

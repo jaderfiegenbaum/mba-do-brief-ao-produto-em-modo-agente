@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# Sobe o produto e espera ele responder.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+docker compose up --detach --build --wait
+
+echo "Catraca no ar em http://localhost:${CATRACA_PORTA:-8600}"

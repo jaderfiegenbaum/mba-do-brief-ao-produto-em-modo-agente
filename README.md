@@ -1,0 +1,45 @@
+# Catraca
+
+Venda de ingressos para eventos pequenos: vitrine, compra, check-in e API para parceiros.
+
+O projeto foi construído com agentes de código (Claude Code), a partir de um PRD revisado por uma pessoa.
+
+## Como rodar
+
+Você precisa de Docker com Compose e Git.
+
+```bash
+./bin/subir      # sobe tudo, com a seed
+./bin/derrubar   # derruba tudo
+./bin/gates      # formatação e testes
+```
+
+Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
+
+## Endereços
+
+- Produto: http://localhost:8600
+
+## Credenciais
+
+| Conta | E-mail | Senha |
+|---|---|---|
+| Organizador A | organizador.a@catraca.test | catraca123 |
+| Organizador B | organizador.b@catraca.test | catraca123 |
+| Participante | participante@catraca.test | catraca123 |
+
+## Mapa dos artefatos
+
+- [PRD](docs/PRD.md)
+- [Features](docs/features): spec, plano, contrato e relatórios de cada uma
+- [Estado do projeto](docs/estado.json)
+- [AGENTS.md](AGENTS.md)
+- [Agentes usados](.claude/agents): instruções do [implementador](.claude/agents/implementador.md) e do [avaliador](.claude/agents/avaliador.md)
+
+## Decisões
+
+### Avaliação separada da implementação
+
+Quem implementa uma feature não avalia. O avaliador é um subagente do Claude Code que começa com o contexto vazio: ele recebe o contrato e o hash do commit, mas não vê a conversa da implementação. Ele testa em um clone limpo, não corrige código e cria um relatório novo a cada avaliação. Se algum item reprova, a feature é corrigida e outro avaliador começa do zero.
+
+A F01 foi feita antes de existirem os arquivos em `.claude/agents`. Ela foi implementada na sessão principal, e os avaliadores receberam as instruções por mensagem. O `avaliador.md` nasceu dessas instruções.
