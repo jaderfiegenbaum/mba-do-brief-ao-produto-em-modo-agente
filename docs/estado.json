@@ -32,8 +32,8 @@
       "id": "F05",
       "nome": "Cancelamento de evento",
       "wave": 4,
-      "status": "em avaliação",
-      "relatorio": null
+      "status": "concluída",
+      "relatorio": "docs/features/F05-cancelamento-de-evento/relatorios/avaliacao-01.md"
     },
     {
       "id": "F06",
