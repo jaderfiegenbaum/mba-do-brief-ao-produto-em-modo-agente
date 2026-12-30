@@ -2,6 +2,8 @@
 
 namespace App\Providers;
 
+use App\Gateway\Gateway;
+use App\Gateway\GatewaySimulado;
 use Illuminate\Support\ServiceProvider;
 
 class AppServiceProvider extends ServiceProvider
@@ -11,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register(): void
     {
-        //
+        $this->app->bind(Gateway::class, GatewaySimulado::class);
     }
 
     /**
