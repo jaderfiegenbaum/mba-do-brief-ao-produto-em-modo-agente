@@ -46,5 +46,13 @@
 
         @yield('conteudo')
     </main>
+
+    <script>
+        // Um clique duplo compraria dois ingressos ou mostraria "já utilizado" em um código bom.
+        const botoes = (form) => form.querySelectorAll('button');
+        document.addEventListener('submit', (evento) => botoes(evento.target).forEach((botao) => botao.disabled = true));
+        // Ao voltar pelo navegador, a página reaparece como estava e os botões precisam funcionar.
+        window.addEventListener('pageshow', () => botoes(document).forEach((botao) => botao.disabled = false));
+    </script>
 </body>
 </html>
