@@ -51,7 +51,15 @@ Todas têm só o campo `error`, sem mensagem extra. As exceções `EventoIndispo
 
 ## Limitação: endereços que o servidor web recusa
 
-O FrankenPHP recusa alguns endereços antes de chamar o PHP: os que têm partes codificadas que, depois de decodificadas, formam duas barras seguidas ou um trecho `.` ou `..`. É o caso de `%2F`, `%2e%2e` e `..%2f..` no lugar do id. A resposta é 400 em texto, com ou sem chave.
+O servidor web recusa alguns endereços antes de chamar o PHP. A resposta sai em texto, com ou sem chave:
+
+| Endereço | Exemplos | Resposta |
+|---|---|---|
+| partes codificadas que, decodificadas, formam duas barras seguidas ou um trecho `.` ou `..` | `%2F`, `%2e%2e`, `..%2f..` | 400 |
+| `%` que não forma um código válido | `%`, `100%`, `%zz` | 400 |
+| endereço enorme, testado com 2 milhões de caracteres | | 431 |
+
+Isso vale para o endereço inteiro, não só para o lugar do id, e também para as páginas do produto.
 
 A primeira versão desta spec prometia o erro da API para qualquer id, e a avaliação 01 mostrou que isso não valia para esses endereços. Para contornar, seria preciso trocar o servidor ou repetir nele a conferência da chave e do corpo. Não compensa: os ids da Catraca só têm letras, números e `_`, então um parceiro nunca monta um endereço assim a partir de um id recebido da API.
 
