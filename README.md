@@ -18,8 +18,8 @@ Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
 
 ## Endereços
 
-- Produto: http://localhost:8600
-- API de parceiros: http://localhost:8600/api/partner
+- Produto (`$WEB`): http://localhost:8600
+- API de parceiros (`$API`): http://localhost:8600, com as rotas em `/api/partner`
 
 ## Credenciais
 
