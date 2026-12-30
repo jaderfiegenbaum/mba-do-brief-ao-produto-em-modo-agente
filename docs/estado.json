@@ -46,8 +46,8 @@
       "id": "F07",
       "nome": "Painel do evento",
       "wave": 6,
-      "status": "não iniciada",
-      "relatorio": null
+      "status": "concluída",
+      "relatorio": "docs/features/F07-painel-do-evento/relatorios/avaliacao-01.md"
     }
   ]
 }

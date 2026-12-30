@@ -1,6 +1,6 @@
 # Catraca
 
-Venda de ingressos para eventos pequenos: vitrine, compra, check-in e API para parceiros.
+Venda de ingressos para eventos pequenos: vitrine, compra, check-in, painel do evento e API para parceiros.
 
 O projeto foi construído com agentes de código (Claude Code), a partir de um PRD revisado por uma pessoa.
 
@@ -55,7 +55,14 @@ A compra responde na hora, com o ingresso pendente. Para saber se o pagamento fo
 ## Mapa dos artefatos
 
 - [PRD](docs/PRD.md)
-- [Features](docs/features): spec, plano, contrato e relatórios de cada uma
+- Features, cada pasta com spec, plano, contrato e relatórios:
+  - [F01: ambiente e contas](docs/features/F01-ambiente-e-contas)
+  - [F02: eventos](docs/features/F02-eventos)
+  - [F03: compra e pagamento](docs/features/F03-compra-e-pagamento)
+  - [F04: API de parceiros](docs/features/F04-api-de-parceiros)
+  - [F05: cancelamento de evento](docs/features/F05-cancelamento-de-evento)
+  - [F06: check-in](docs/features/F06-check-in)
+  - [F07: painel do evento](docs/features/F07-painel-do-evento)
 - [Estado do projeto](docs/estado.json)
 - [AGENTS.md](AGENTS.md)
 - [Agentes usados](.claude/agents): instruções do [implementador](.claude/agents/implementador.md) e do [avaliador](.claude/agents/avaliador.md)
