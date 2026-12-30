@@ -21,10 +21,11 @@
 | C06 | Com ingressos confirmado, já utilizado, pendente e recusado, cancelar o evento e abrir a gestão. Enviar os quatro códigos por requisição direta | "Evento cancelado" aparece no lugar do campo. Os quatro envios resultam em "Evento cancelado", e nenhum registro de entrada muda |
 | C07 | No evento cancelado do C06, enviar `ZZZZZZZZ` e um código de outro evento por requisição direta | "Ingresso inválido para este evento", porque essa situação vem antes na lista |
 | C08 | Enviar um código válido em minúsculas e com espaços nas pontas | "Entrada liberada" |
-| C09 | Enviar o mesmo código 20 vezes ao mesmo tempo, em 5 rodadas com ingressos novos | Em cada rodada, uma "Entrada liberada" e 19 "Ingresso já utilizado". Nenhuma resposta é 500 |
+| C09 | Abrir 20 sessões do organizador, como se fossem 20 aparelhos, e enviar o mesmo código de todas ao mesmo tempo. Fazer 5 rodadas com ingressos novos | Em cada rodada, uma "Entrada liberada" e 19 "Ingresso já utilizado". Nenhuma resposta é 500 |
 | C10 | Como organizador B, participante e visitante, tentar o check-in no evento do A com um código válido | B recebe 404, participante recebe 403 e visitante vai para `/entrar`. O ingresso não é marcado |
 | C11 | Abrir a gestão de um rascunho e de um evento publicado | O campo aparece só no publicado, e o check-in é feito na própria página de gestão |
 | C12 | Rodar `./bin/gates` | Termina com código 0 e a saída mostra testes executados |
+| C13 | Conferir no HTML da gestão e da página de compra o script que desativa os botões depois do envio | O script está nas duas páginas |
 
 ## Critérios do PRD
 
@@ -32,7 +33,7 @@
 |---|---|
 | F06-1 | C01, C02, C08 |
 | F06-2 | C03 |
-| F06-3 | C09 |
+| F06-3 | C09, C13 |
 | X12 | C10, C11 |
 | X13 | C04 |
 | X14 | C05 |

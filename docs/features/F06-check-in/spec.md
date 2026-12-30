@@ -45,6 +45,8 @@ A parte de check-in é um arquivo novo em `resources/views/organizador/evento/`,
 - em evento cancelado, a mensagem "Evento cancelado", que já aparece na página, fica no lugar do campo. Um envio feito por uma página aberta antes do cancelamento segue a lista acima e mostra o resultado;
 - em rascunho, a parte não aparece, porque não há ingressos.
 
+O resultado volta pela sessão, como os outros avisos do produto. Se o mesmo navegador enviar vários códigos no mesmo instante, uma página pode aparecer sem a mensagem, mas o registro de quem entrou continua certo. Para isso não acontecer com um clique duplo, os botões de todos os formulários são desativados depois do envio. Isso também evita comprar dois ingressos sem querer. Cada pessoa na entrada usa o próprio aparelho, com a própria sessão.
+
 ## O que as próximas features usam daqui
 
 - `utilizado_em` preenchido, que o painel (F07) conta e a API já devolve como `checkedIn`
