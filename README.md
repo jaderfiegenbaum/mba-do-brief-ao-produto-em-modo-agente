@@ -43,3 +43,17 @@ Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
 Quem implementa uma feature não avalia. O avaliador é um subagente do Claude Code que começa com o contexto vazio: ele recebe o contrato e o hash do commit, mas não vê a conversa da implementação. Ele testa em um clone limpo, não corrige código e cria um relatório novo a cada avaliação. Se algum item reprova, a feature é corrigida e outro avaliador começa do zero.
 
 A F01 foi feita antes de existirem os arquivos em `.claude/agents`. Ela foi implementada na sessão principal, e os avaliadores receberam as instruções por mensagem. O `avaliador.md` nasceu dessas instruções.
+
+### Como a lotação é garantida
+
+Cada compra trava a linha do evento no PostgreSQL antes de contar as vagas. Se 30 pessoas compram ao mesmo tempo, as compras daquele evento passam uma de cada vez, e cada uma já conta o ingresso da anterior. Compras de eventos diferentes não esperam umas pelas outras.
+
+Só existe uma operação de compra, em `app/Actions/ComprarIngresso.php`. Os testes fazem 30 compras simultâneas em um evento de 5 lugares, com processos separados, em 5 rodadas. Sem a trava, esse teste falha.
+
+### Como funciona a resposta do gateway
+
+O gateway é simulado e não precisa de chave. A compra grava o ingresso como pendente e agenda a resposta em uma fila no próprio PostgreSQL, na mesma transação. Assim não existe ingresso sem cobrança, nem cobrança sem ingresso.
+
+O serviço `worker` entrega cada resposta na hora marcada. Um cartão lento só fica agendado, sem ocupar o worker, então não atrasa os outros. Se o worker parar, as respostas ficam guardadas e são entregues quando ele voltar.
+
+O número do cartão não é gravado em lugar nenhum.

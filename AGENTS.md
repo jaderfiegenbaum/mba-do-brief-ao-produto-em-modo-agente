@@ -33,4 +33,6 @@ Para trabalhar em duas branches ao mesmo tempo, use uma worktree para cada e def
 - Relatório commitado não muda. Uma nova avaliação gera um arquivo novo.
 - Atualize `docs/estado.json` sempre que o status de uma feature mudar.
 - Dinheiro é guardado em centavos, como inteiro.
+- Quem muda um ingresso trava primeiro o evento e depois o ingresso, sempre nessa ordem. Isso evita que duas operações fiquem esperando uma pela outra.
+- As vagas são calculadas só em `Evento::vagasOcupadas()` e `Evento::vagasDisponiveis()`, e toda compra passa por `ComprarIngresso`.
 - Os textos são escritos em português simples e direto.
