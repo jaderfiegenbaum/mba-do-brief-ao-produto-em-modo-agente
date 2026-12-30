@@ -1,0 +1,31 @@
+name: ${CATRACA_PROJETO:-catraca}-gates
+
+services:
+  testes:
+    build: .
+    command: ["sh", "-c", "vendor/bin/pint --test && vendor/bin/phpunit"]
+    environment:
+      APP_ENV: testing
+      APP_KEY: base64:L3x2gBgFWZ40iaNBTyHCT2eoqKzrR1fC/O+8vrW9sWs=
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_DATABASE: testes
+      DB_USERNAME: testes
+      DB_PASSWORD: testes
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: testes
+      POSTGRES_USER: testes
+      POSTGRES_PASSWORD: testes
+    tmpfs:
+      - /var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "testes"]
+      interval: 1s
+      timeout: 3s
+      retries: 60

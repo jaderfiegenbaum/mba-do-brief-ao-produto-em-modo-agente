@@ -1,0 +1,7 @@
+.git
+.env
+docs
+vendor
+node_modules
+storage/logs/*
+storage/framework/views/*
