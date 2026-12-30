@@ -9,7 +9,6 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
@@ -25,9 +24,9 @@ class ContaController extends Controller
         $this->normalizar($request);
 
         $dados = $request->validate([
-            'name' => ['required', 'string', 'max:255', 'not_regex:/\x00/'],
+            'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'bail', 'email:filter', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', 'not_regex:/\x00/', $this->cabeNoBcrypt(...)],
+            'password' => ['required', 'string', 'min:8', $this->cabeNoBcrypt(...)],
         ]);
 
         try {
@@ -84,7 +83,8 @@ class ContaController extends Controller
             }
         }
 
-        $request->merge(['email' => Str::lower($request->input('email') ?? '')]);
+        // strtolower só mexe em letras sem acento, então não disfarça um e-mail inválido.
+        $request->merge(['email' => strtolower($request->input('email') ?? '')]);
     }
 
     /** O bcrypt ignora o que passa de 72 bytes, e letras acentuadas ocupam mais de um. */

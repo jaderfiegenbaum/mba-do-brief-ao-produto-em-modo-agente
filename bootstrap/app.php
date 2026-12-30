@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\RecusaTextoInvalido;
 use App\Http\Middleware\SomenteOrganizador;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -14,6 +15,7 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->alias(['organizador' => SomenteOrganizador::class]);
+        $middleware->web(append: [RecusaTextoInvalido::class]);
         $middleware->redirectGuestsTo('/entrar');
         $middleware->redirectUsersTo('/');
     })

@@ -38,7 +38,9 @@ O cadastro sempre cria participante. O campo `perfil` não pode ser preenchido p
 
 Toda rota da área de organizador passa pelo middleware `organizador`. Visitante vai para o login e participante recebe 403.
 
-O e-mail é gravado em minúsculas. Assim, `Ana@x.com` e `ana@x.com` são a mesma conta.
+O e-mail é gravado em minúsculas. Assim, `Ana@x.com` e `ana@x.com` são a mesma conta. E-mail com acento não é aceito.
+
+O middleware `RecusaTextoInvalido` vale para todos os formulários. Ele devolve o usuário à página com uma mensagem quando algum campo tem byte nulo ou texto fora do UTF-8.
 
 ## Seed
 
