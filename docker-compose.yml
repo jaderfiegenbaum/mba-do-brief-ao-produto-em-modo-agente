@@ -1,27 +1,34 @@
 name: ${CATRACA_PROJETO:-catraca}
 
+x-aplicacao: &aplicacao
+  build: .
+  environment:
+    APP_NAME: Catraca
+    APP_ENV: local
+    APP_DEBUG: "false"
+    # Chave usada só no ambiente local. Não protege nada de verdade.
+    APP_KEY: base64:L3x2gBgFWZ40iaNBTyHCT2eoqKzrR1fC/O+8vrW9sWs=
+    APP_URL: http://localhost:${CATRACA_PORTA:-8600}
+    SERVER_NAME: ":8080"
+    LOG_CHANNEL: stderr
+    DB_CONNECTION: pgsql
+    DB_HOST: db
+    DB_DATABASE: catraca
+    DB_USERNAME: catraca
+    DB_PASSWORD: catraca
+    SESSION_DRIVER: database
+    CACHE_STORE: database
+    QUEUE_CONNECTION: database
+    # Sem valor aqui, os atrasos seguem o padrão de config/gateway.php.
+    GATEWAY_ATRASO_RAPIDO:
+    GATEWAY_ATRASO_LENTO_MINIMO:
+    GATEWAY_ATRASO_LENTO_MAXIMO:
+
 services:
   app:
-    build: .
+    <<: *aplicacao
     ports:
       - "${CATRACA_PORTA:-8600}:8080"
-    environment:
-      APP_NAME: Catraca
-      APP_ENV: local
-      APP_DEBUG: "false"
-      # Chave usada só no ambiente local. Não protege nada de verdade.
-      APP_KEY: base64:L3x2gBgFWZ40iaNBTyHCT2eoqKzrR1fC/O+8vrW9sWs=
-      APP_URL: http://localhost:${CATRACA_PORTA:-8600}
-      SERVER_NAME: ":8080"
-      LOG_CHANNEL: stderr
-      DB_CONNECTION: pgsql
-      DB_HOST: db
-      DB_DATABASE: catraca
-      DB_USERNAME: catraca
-      DB_PASSWORD: catraca
-      SESSION_DRIVER: database
-      CACHE_STORE: database
-      QUEUE_CONNECTION: database
     depends_on:
       db:
         condition: service_healthy
@@ -30,6 +37,22 @@ services:
       interval: 2s
       timeout: 5s
       retries: 60
+
+  worker:
+    <<: *aplicacao
+    command: ["php", "artisan", "queue:work", "--sleep=0.5"]
+    # Espera o app, que é quem cria as tabelas.
+    depends_on:
+      app:
+        condition: service_healthy
+    # A checagem que vem na imagem é do servidor web, que não roda aqui.
+    healthcheck:
+      test: ["CMD", "grep", "-q", "queue:work", "/proc/1/cmdline"]
+      interval: 2s
+      timeout: 5s
+      retries: 60
+    # O worker encerra quando perde a conexão com o banco.
+    restart: unless-stopped
 
   db:
     image: postgres:17-alpine
