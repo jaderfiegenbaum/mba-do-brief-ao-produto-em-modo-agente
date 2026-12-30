@@ -25,9 +25,9 @@ class ContaController extends Controller
         $this->normalizar($request);
 
         $dados = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'string', 'email', 'max:255', 'unique:users'],
-            'password' => ['required', 'string', 'min:8', $this->cabeNoBcrypt(...)],
+            'name' => ['required', 'string', 'max:255', 'not_regex:/\x00/'],
+            'email' => ['required', 'string', 'bail', 'email:filter', 'max:255', 'unique:users'],
+            'password' => ['required', 'string', 'min:8', 'not_regex:/\x00/', $this->cabeNoBcrypt(...)],
         ]);
 
         try {

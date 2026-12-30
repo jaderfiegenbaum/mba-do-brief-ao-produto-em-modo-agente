@@ -48,6 +48,10 @@ class ContasTest extends TestCase
         return [
             'sem nome' => [['name' => ''], 'name'],
             'e-mail inválido' => [['email' => 'ana'], 'email'],
+            'e-mail com espaço' => [['email' => 'ana @example.com'], 'email'],
+            'e-mail com byte nulo' => [['email' => "an\0a@example.com"], 'email'],
+            'nome com byte nulo' => [['name' => "An\0a"], 'name'],
+            'senha com byte nulo' => [['password' => "senha\0da-ana"], 'password'],
             'sem senha' => [['password' => ''], 'password'],
             'senha curta' => [['password' => '123'], 'password'],
             'senha com mais de 72 bytes' => [['password' => str_repeat('á', 40)], 'password'],
