@@ -39,15 +39,29 @@ Os erros são verificados nesta ordem:
 
 O corpo é inválido quando não é um JSON, quando falta um campo, quando o e-mail é mal formado ou quando o cartão não tem 16 dígitos. Os dois campos precisam ser textos. O e-mail segue a mesma regra do cadastro (F01), e o cartão, a mesma da vitrine (F03).
 
-As rotas da web só aceitam id de evento no formato certo. Aqui não pode ser assim: um id em qualquer formato precisa passar pela conferência do corpo e receber `event_not_available`, e não o 404 padrão do Laravel.
+As rotas da web só aceitam id de evento no formato certo. Aqui não pode ser assim: um id fora do formato, até vazio ou com caracteres inválidos, precisa passar pela conferência do corpo e receber `event_not_available`, e não o 404 padrão do Laravel.
 
 ### `GET /api/partner/tickets/{ticketId}`
 
-Responde 200 com `ticketId`, `code`, `eventId`, `status` e `checkedIn`, para ingresso de qualquer canal. `checkedIn` é verdadeiro quando `utilizado_em` está preenchido. Ingresso inexistente responde 404 `ticket_not_found`, em qualquer formato de id.
+Responde 200 com `ticketId`, `code`, `eventId`, `status` e `checkedIn`, para ingresso de qualquer canal. `checkedIn` é verdadeiro quando `utilizado_em` está preenchido. Ingresso inexistente ou com id fora do formato responde 404 `ticket_not_found`.
 
 ## Respostas de erro
 
 Todas têm só o campo `error`, sem mensagem extra. As exceções `EventoIndisponivel` e `IngressosEsgotados` viram resposta no controller da API, sem mudar o comportamento da vitrine.
+
+## Limitação: endereços que o servidor web recusa
+
+O servidor web recusa alguns endereços antes de chamar o PHP. A resposta sai em texto, com ou sem chave:
+
+| Endereço | Exemplos | Resposta |
+|---|---|---|
+| partes codificadas que, decodificadas, formam duas barras seguidas ou um trecho `.` ou `..` | `%2F`, `%2e%2e`, `..%2f..` | 400 |
+| `%` que não forma um código válido | `%`, `100%`, `%zz` | 400 |
+| endereço enorme, testado com 2 milhões de caracteres | | 431 |
+
+Isso vale para o endereço inteiro, não só para o lugar do id, e também para as páginas do produto.
+
+A primeira versão desta spec prometia o erro da API para qualquer id, e a avaliação 01 mostrou que isso não valia para esses endereços. Para contornar, seria preciso trocar o servidor ou repetir nele a conferência da chave e do corpo. Não compensa: os ids da Catraca só têm letras, números e `_`, então um parceiro nunca monta um endereço assim a partir de um id recebido da API.
 
 ## O que as próximas features usam daqui
 

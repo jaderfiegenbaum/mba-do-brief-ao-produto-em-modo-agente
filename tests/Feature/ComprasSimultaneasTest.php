@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Evento;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
+use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Process\InputStream;
 use Symfony\Component\Process\Process;
 use Tests\TestCase;
@@ -32,14 +33,16 @@ class ComprasSimultaneasTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_trinta_compras_simultaneas_vendem_so_os_cinco_lugares(): void
+    #[TestWith(['direto'])]
+    #[TestWith(['api'])]
+    public function test_trinta_compras_simultaneas_vendem_so_os_cinco_lugares(string $canal): void
     {
         $entradas = [];
 
         for ($i = 0; $i < self::COMPRADORES; $i++) {
             $entradas[] = $entrada = new InputStream;
             $this->processos[] = $processo = new Process(
-                [PHP_BINARY, 'tests/Concorrencia/comprador.php'],
+                [PHP_BINARY, 'tests/Concorrencia/comprador.php', $canal],
                 base_path(),
                 input: $entrada,
             );

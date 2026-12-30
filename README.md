@@ -18,7 +18,8 @@ Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
 
 ## Endereços
 
-- Produto: http://localhost:8600
+- Produto (`$WEB`): http://localhost:8600
+- API de parceiros (`$API`): http://localhost:8600, com as rotas em `/api/partner`
 
 ## Credenciais
 
@@ -27,6 +28,29 @@ Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
 | Organizador A | organizador.a@catraca.test | catraca123 |
 | Organizador B | organizador.b@catraca.test | catraca123 |
 | Participante | participante@catraca.test | catraca123 |
+
+Chave de parceiro: `catraca-parceiro-local`. Para usar outra, defina `PARCEIRO_API_KEY` antes de subir.
+
+## API de parceiros
+
+Toda chamada leva a chave no cabeçalho `X-Api-Key`.
+
+| Rota | O que faz |
+|---|---|
+| `GET /api/partner/events` | lista os eventos à venda |
+| `POST /api/partner/events/{eventId}/purchases` | compra um ingresso |
+| `GET /api/partner/tickets/{ticketId}` | consulta um ingresso |
+
+```bash
+curl -H 'X-Api-Key: catraca-parceiro-local' http://localhost:8600/api/partner/events
+
+# troque ID_DO_EVENTO por um id da lista
+curl -H 'X-Api-Key: catraca-parceiro-local' -H 'Content-Type: application/json' \
+  -d '{"buyerEmail":"cliente@example.com","cardNumber":"4000000000000001"}' \
+  http://localhost:8600/api/partner/events/ID_DO_EVENTO/purchases
+```
+
+A compra responde na hora, com o ingresso pendente. Para saber se o pagamento foi aprovado, consulte o ingresso alguns segundos depois.
 
 ## Mapa dos artefatos
 

@@ -25,8 +25,8 @@
       "id": "F04",
       "nome": "API de parceiros",
       "wave": 4,
-      "status": "em andamento",
-      "relatorio": null
+      "status": "concluída",
+      "relatorio": "docs/features/F04-api-de-parceiros/relatorios/avaliacao-02.md"
     },
     {
       "id": "F05",
