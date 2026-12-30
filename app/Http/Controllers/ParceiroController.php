@@ -6,6 +6,7 @@ use App\Actions\ComprarIngresso;
 use App\Exceptions\EventoIndisponivel;
 use App\Exceptions\IngressosEsgotados;
 use App\Models\Evento;
+use App\Models\Ingresso;
 use App\Rules\Cartao;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -61,6 +62,23 @@ class ParceiroController extends Controller
             'code' => $ingresso->codigo,
             'status' => $ingresso->status->value,
         ], 202);
+    }
+
+    public function ingresso(string $ticketId): JsonResponse
+    {
+        $ingresso = $this->temByteNulo($ticketId) ? null : Ingresso::find($ticketId);
+
+        if (! $ingresso) {
+            return $this->erro('ticket_not_found', 404);
+        }
+
+        return response()->json([
+            'ticketId' => $ingresso->id,
+            'code' => $ingresso->codigo,
+            'eventId' => $ingresso->evento_id,
+            'status' => $ingresso->status->value,
+            'checkedIn' => $ingresso->utilizado_em !== null,
+        ]);
     }
 
     /** O PostgreSQL corta o texto no byte nulo e acharia o registro de outro id. */
