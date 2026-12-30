@@ -2,6 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Actions\CancelarEvento;
+use App\Exceptions\EventoNaoPublicado;
 use App\Models\Evento;
 use App\Support\Dinheiro;
 use Closure;
@@ -77,6 +79,20 @@ class EventoController extends Controller
 
             return $this->paraGestao($evento, 'Evento publicado.');
         });
+    }
+
+    public function cancelar(Request $request, CancelarEvento $cancelamento, string $id): RedirectResponse
+    {
+        try {
+            $evento = $cancelamento->executar($request->user(), $id);
+        } catch (EventoNaoPublicado $erro) {
+            throw ValidationException::withMessages(['evento' => $erro->getMessage()])
+                ->redirectTo(route('organizador.evento', $id));
+        }
+
+        return $this->paraGestao($evento, $evento->wasChanged()
+            ? 'O evento foi cancelado e os ingressos confirmados foram estornados.'
+            : 'Este evento já estava cancelado.');
     }
 
     /**

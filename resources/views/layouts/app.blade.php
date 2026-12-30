@@ -10,6 +10,7 @@
         nav form { margin: 0; }
         label { display: block; margin: .75rem 0; }
         input { display: block; padding: .4rem; min-width: 18rem; }
+        input[type=checkbox] { display: inline; min-width: 0; }
         .erros { color: #a00; }
         .aviso { color: #060; }
     </style>
