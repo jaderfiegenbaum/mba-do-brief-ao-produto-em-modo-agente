@@ -60,7 +60,16 @@ A compra responde na hora, com o ingresso pendente. Para saber se o pagamento fo
 - [AGENTS.md](AGENTS.md)
 - [Agentes usados](.claude/agents): instruções do [implementador](.claude/agents/implementador.md) e do [avaliador](.claude/agents/avaliador.md)
 
+PRs da wave paralela, feitos ao mesmo tempo em branches separadas:
+
+- [PR #4](https://github.com/jaderfiegenbaum/mba-do-brief-ao-produto-em-modo-agente/pull/4): F04, API de parceiros
+- [PR #5](https://github.com/jaderfiegenbaum/mba-do-brief-ao-produto-em-modo-agente/pull/5): F05, cancelamento de evento
+
 ## Decisões
+
+### Stack
+
+Laravel com PHP 8.4, PostgreSQL e telas em Blade, tudo em containers. O Laravel já traz sessão, validação e fila, que o produto usa bastante. O PostgreSQL oferece a trava de linha que protege a lotação e também guarda a fila, então não é preciso outro serviço.
 
 ### Avaliação separada da implementação
 
