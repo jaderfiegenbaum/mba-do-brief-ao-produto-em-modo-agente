@@ -23,6 +23,8 @@ x-aplicacao: &aplicacao
     GATEWAY_ATRASO_RAPIDO:
     GATEWAY_ATRASO_LENTO_MINIMO:
     GATEWAY_ATRASO_LENTO_MAXIMO:
+    # Sem valor aqui, a chave dos parceiros segue o padrão de config/parceiros.php.
+    PARCEIRO_API_KEY:
 
 services:
   app:
