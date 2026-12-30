@@ -2,11 +2,13 @@
 
 use App\Http\Controllers\ContaController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\VitrineController;
 use Illuminate\Support\Facades\Route;
 
 Route::pattern('evento', 'evt_[a-z0-9]{12}');
 
-Route::view('/', 'vitrine')->name('vitrine');
+Route::get('/', [VitrineController::class, 'lista'])->name('vitrine');
+Route::get('/eventos/{evento}', [VitrineController::class, 'evento'])->name('evento');
 
 Route::middleware('guest')->group(function () {
     Route::get('/cadastro', [ContaController::class, 'formularioCadastro'])->name('cadastro');
