@@ -8,6 +8,8 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class EventoController extends Controller
@@ -38,6 +40,50 @@ class EventoController extends Controller
         return view('organizador.evento.gestao', [
             'evento' => $request->user()->eventos()->findOrFail($id),
         ]);
+    }
+
+    public function editar(Request $request, string $id): RedirectResponse
+    {
+        $evento = DB::transaction(function () use ($request, $id) {
+            $evento = $this->travar($request, $id, 'Evento cancelado não pode ser editado.');
+            $evento->update($this->validar($request));
+
+            return $evento;
+        });
+
+        return $this->paraGestao($evento, 'Evento atualizado.');
+    }
+
+    public function publicar(Request $request, string $id): RedirectResponse
+    {
+        return DB::transaction(function () use ($request, $id) {
+            $evento = $this->travar($request, $id, 'Evento cancelado não pode ser publicado.');
+
+            if ($evento->situacao === Evento::PUBLICADO) {
+                return $this->paraGestao($evento, 'Este evento já estava publicado.');
+            }
+
+            $evento->situacao = Evento::PUBLICADO;
+            $evento->save();
+
+            return $this->paraGestao($evento, 'Evento publicado.');
+        });
+    }
+
+    /**
+     * Trava a linha até o fim da transação, para a situação não mudar entre a
+     * conferência e a gravação. A compra e o cancelamento travam a mesma linha.
+     */
+    private function travar(Request $request, string $id, string $recusa): Evento
+    {
+        $evento = $request->user()->eventos()->lockForUpdate()->findOrFail($id);
+
+        if ($evento->cancelado()) {
+            throw ValidationException::withMessages(['evento' => $recusa])
+                ->redirectTo(route('organizador.evento', $evento->id));
+        }
+
+        return $evento;
     }
 
     private function paraGestao(Evento $evento, string $aviso): RedirectResponse
