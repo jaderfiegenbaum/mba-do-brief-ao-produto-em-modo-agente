@@ -1,15 +1,17 @@
 <?php
 
 /*
- * Um processo do teste de cancelamento simultâneo, com conexão própria. Avisa que
- * está pronto e executa cada linha recebida: a operação, o id e a espera em ms.
+ * Um processo dos testes simultâneos de cancelamento e de check-in, com conexão própria.
+ * Avisa que está pronto e executa cada linha recebida: a operação, o id e a espera em ms.
  */
 
 use App\Actions\CancelarEvento;
 use App\Actions\ComprarIngresso;
+use App\Actions\FazerCheckin;
 use App\Exceptions\EventoIndisponivel;
 use App\Jobs\ReceberRespostaDoGateway;
 use App\Models\Evento;
+use App\Models\Ingresso;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\DB;
 
@@ -41,6 +43,15 @@ function cancelar(string $eventoId): string
     $organizador = Evento::findOrFail($eventoId)->organizador;
 
     return app(CancelarEvento::class)->executar($organizador, $eventoId)->wasChanged() ? 'cancelou' : 'já cancelado';
+}
+
+function conferir(string $ingressoId): string
+{
+    $ingresso = Ingresso::findOrFail($ingressoId);
+
+    return app(FazerCheckin::class)
+        ->executar($ingresso->evento->organizador, $ingresso->evento_id, $ingresso->codigo)
+        ->value;
 }
 
 DB::connection()->getPdo();
