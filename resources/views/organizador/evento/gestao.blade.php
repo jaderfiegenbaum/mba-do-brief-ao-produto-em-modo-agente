@@ -1,0 +1,10 @@
+@extends('layouts.app')
+
+@section('titulo', $evento->nome)
+
+@section('conteudo')
+    <h1>{{ $evento->nome }}</h1>
+    @include('organizador.evento.dados')
+    @include('organizador.evento.publicacao')
+    @include('organizador.evento.edicao')
+@endsection

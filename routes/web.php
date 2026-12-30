@@ -1,9 +1,14 @@
 <?php
 
 use App\Http\Controllers\ContaController;
+use App\Http\Controllers\EventoController;
+use App\Http\Controllers\VitrineController;
 use Illuminate\Support\Facades\Route;
 
-Route::view('/', 'vitrine')->name('vitrine');
+Route::pattern('evento', 'evt_[a-z0-9]{12}');
+
+Route::get('/', [VitrineController::class, 'lista'])->name('vitrine');
+Route::get('/eventos/{evento}', [VitrineController::class, 'evento'])->name('evento');
 
 Route::middleware('guest')->group(function () {
     Route::get('/cadastro', [ContaController::class, 'formularioCadastro'])->name('cadastro');
@@ -15,5 +20,10 @@ Route::middleware('guest')->group(function () {
 Route::post('/sair', [ContaController::class, 'sair'])->middleware('auth')->name('sair');
 
 Route::middleware('organizador')->prefix('organizador')->group(function () {
-    Route::view('/', 'organizador.inicio')->name('organizador');
+    Route::get('/', [EventoController::class, 'lista'])->name('organizador');
+    Route::get('/eventos/novo', [EventoController::class, 'novo'])->name('organizador.evento.novo');
+    Route::post('/eventos', [EventoController::class, 'criar'])->name('organizador.evento.criar');
+    Route::get('/eventos/{evento}', [EventoController::class, 'gestao'])->name('organizador.evento');
+    Route::put('/eventos/{evento}', [EventoController::class, 'editar'])->name('organizador.evento.editar');
+    Route::post('/eventos/{evento}/publicar', [EventoController::class, 'publicar'])->name('organizador.evento.publicar');
 });
