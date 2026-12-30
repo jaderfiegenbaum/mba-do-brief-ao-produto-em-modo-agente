@@ -19,5 +19,6 @@ return [
         'inicio' => 'início',
         'lotacao' => 'lotação',
         'preco' => 'preço',
+        'cartao' => 'cartão',
     ],
 ];
