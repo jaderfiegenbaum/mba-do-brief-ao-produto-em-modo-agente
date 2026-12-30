@@ -32,4 +32,5 @@ Route::middleware('organizador')->prefix('organizador')->group(function () {
     Route::get('/eventos/{evento}', [EventoController::class, 'gestao'])->name('organizador.evento');
     Route::put('/eventos/{evento}', [EventoController::class, 'editar'])->name('organizador.evento.editar');
     Route::post('/eventos/{evento}/publicar', [EventoController::class, 'publicar'])->name('organizador.evento.publicar');
+    Route::post('/eventos/{evento}/cancelar', [EventoController::class, 'cancelar'])->name('organizador.evento.cancelar');
 });
