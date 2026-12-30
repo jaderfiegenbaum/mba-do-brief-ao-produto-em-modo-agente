@@ -19,13 +19,15 @@
 | C04 | Marcar um evento como cancelado no banco, listar e tentar comprar | Não aparece, e a compra responde 404 com `event_not_available` |
 | C05 | Comprar com e-mail e cartão válidos | 202 em menos de 1 segundo, com exatamente `ticketId`, `code` e `status`, que é `pending`. Com final 0001, a consulta mostra `confirmed` entre 2 e 5 segundos depois |
 | C06 | Comprar sem corpo, com JSON quebrado, sem cada campo, com e-mail mal formado e com cartão `123`, de 17 dígitos, com letras e enviado como número | Sempre 422 com `{"error":"invalid_request"}`, e nenhum ingresso é criado |
-| C07 | Conferir a ordem: corpo inválido em evento inexistente, corpo inválido em evento esgotado, e corpo válido em id inexistente e em id fora do formato | 422 nos dois primeiros e 404 com `event_not_available` nos dois últimos |
+| C07 | Conferir a ordem: corpo inválido em evento inexistente, corpo inválido em evento esgotado, e corpo válido em id inexistente e em id fora do formato (curto, vazio e `%FF`) | 422 com corpo inválido e 404 com `event_not_available` com corpo válido |
 | C08 | Em um evento de lotação 1, comprar com final 0004. Listar, comprar de novo e abrir a vitrine. Repetir a consulta depois de 45 segundos | Com a primeira pendente, `availableSeats` é 0, a compra responde 409 com `sold_out` e a vitrine mostra "Ingressos esgotados". Depois, o ingresso está `declined` e `availableSeats` volta a 1 |
 | C09 | Disparar 30 compras simultâneas em um evento de lotação 5. Fazer 5 rodadas, cada uma com um evento novo | Em cada rodada, exatamente 5 respostas 202 e 25 respostas 409. Depois da confirmação, 5 ingressos `confirmed` e `availableSeats` 0 |
 | C10 | Consultar um ingresso comprado na vitrine, com o id tirado do banco, e um comprado pela API | 200, com exatamente `ticketId`, `code`, `eventId`, `status` e `checkedIn`, que é `false`. O código é o mesmo de "Meus ingressos" |
 | C11 | Preencher `utilizado_em` de um ingresso no banco e consultar | `checkedIn` é `true` |
-| C12 | Consultar um ingresso inexistente e um id fora do formato | 404 com `{"error":"ticket_not_found"}` |
+| C12 | Consultar um ingresso inexistente e um id fora do formato (curto, vazio e `%FF`) | 404 com `{"error":"ticket_not_found"}` |
 | C13 | Rodar `./bin/gates` | Termina com código 0 e a saída mostra testes executados |
+
+Ficam de fora do C07 e do C12 os endereços que o servidor web recusa antes do PHP, como `%2F` e `..%2f..`. A [spec](spec.md) explica essa limitação. Ela foi registrada depois da avaliação 01.
 
 ## Critérios do PRD
 
