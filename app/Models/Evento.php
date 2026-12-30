@@ -50,6 +50,25 @@ class Evento extends Model
         $query->withCount(['ingressos as vagas_ocupadas' => $this->ocupandoVaga(...)]);
     }
 
+    /**
+     * Traz os números do painel em uma consulta só, junto com o evento e as vagas. Com
+     * consultas separadas, uma venda feita no meio delas deixaria a soma sem fechar.
+     */
+    public function scopeComPainel(Builder $query): void
+    {
+        $com = fn (StatusIngresso $status) => fn (Builder $ingressos) => $ingressos->where('status', $status);
+
+        $query->comVagas()
+            ->withCount([
+                'ingressos as confirmados' => $com(StatusIngresso::Confirmado),
+                'ingressos as pendentes' => $com(StatusIngresso::Pendente),
+                'ingressos as estornados' => $com(StatusIngresso::Estornado),
+                'ingressos as checkins' => fn (Builder $ingressos) => $ingressos
+                    ->where('status', StatusIngresso::Confirmado)->whereNotNull('utilizado_em'),
+            ])
+            ->withSum(['ingressos as receita_centavos' => $com(StatusIngresso::Confirmado)], 'preco_centavos');
+    }
+
     public function vagasOcupadas(): int
     {
         return $this->vagas_ocupadas ?? $this->ingressos()->tap($this->ocupandoVaga(...))->count();
@@ -73,6 +92,12 @@ class Evento extends Model
     public function precoFormatado(): string
     {
         return Dinheiro::formatar($this->preco_centavos);
+    }
+
+    /** Só para eventos buscados com comPainel(). Sem nenhuma venda, a soma vem nula do banco. */
+    public function receitaFormatada(): string
+    {
+        return Dinheiro::formatar((int) $this->receita_centavos);
     }
 
     public function newUniqueId(): string

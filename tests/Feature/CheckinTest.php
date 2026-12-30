@@ -194,11 +194,11 @@ class CheckinTest extends TestCase
         $cancelado = Evento::factory()->for($this->organizador, 'organizador')->cancelado()->create();
 
         $this->actingAs($this->organizador)->get($this->gestao)
-            ->assertSee(['Check-in', self::CAMPO], false)->assertDontSee('autofocus');
+            ->assertSee(['<h2>Check-in</h2>', self::CAMPO], false)->assertDontSee('autofocus');
         $this->get("/organizador/eventos/{$rascunho->id}")->assertOk()
-            ->assertDontSee(['Check-in', self::CAMPO], false);
+            ->assertDontSee(['<h2>Check-in</h2>', self::CAMPO], false);
         $this->get("/organizador/eventos/{$cancelado->id}")->assertOk()
-            ->assertSee('Evento cancelado')->assertDontSee(['Check-in', self::CAMPO], false);
+            ->assertSee('Evento cancelado')->assertDontSee(['<h2>Check-in</h2>', self::CAMPO], false);
     }
 
     public function test_campo_volta_vazio_e_com_o_foco(): void

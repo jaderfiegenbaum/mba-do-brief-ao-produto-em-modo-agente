@@ -40,7 +40,7 @@ class EventoController extends Controller
     public function gestao(Request $request, string $id): View
     {
         return view('organizador.evento.gestao', [
-            'evento' => $request->user()->eventos()->findOrFail($id),
+            'evento' => $request->user()->eventos()->comPainel()->findOrFail($id),
         ]);
     }
 
