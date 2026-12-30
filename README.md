@@ -34,3 +34,12 @@ Se a porta 8600 estiver ocupada, use `CATRACA_PORTA=8700 ./bin/subir`.
 - [Features](docs/features): spec, plano, contrato e relatórios de cada uma
 - [Estado do projeto](docs/estado.json)
 - [AGENTS.md](AGENTS.md)
+- [Agentes usados](.claude/agents): instruções do [implementador](.claude/agents/implementador.md) e do [avaliador](.claude/agents/avaliador.md)
+
+## Decisões
+
+### Avaliação separada da implementação
+
+Quem implementa uma feature não avalia. O avaliador é um subagente do Claude Code que começa com o contexto vazio: ele recebe o contrato e o hash do commit, mas não vê a conversa da implementação. Ele testa em um clone limpo, não corrige código e cria um relatório novo a cada avaliação. Se algum item reprova, a feature é corrigida e outro avaliador começa do zero.
+
+A F01 foi feita antes de existirem os arquivos em `.claude/agents`. Ela foi implementada na sessão principal, e os avaliadores receberam as instruções por mensagem. O `avaliador.md` nasceu dessas instruções.

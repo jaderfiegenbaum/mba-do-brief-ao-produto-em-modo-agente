@@ -22,6 +22,7 @@ Para trabalhar em duas branches ao mesmo tempo, use uma worktree para cada e def
 | Spec, plano e contrato | `docs/features/<feature>/` |
 | Relatórios de avaliação | `docs/features/<feature>/relatorios/` |
 | Estado do projeto | `docs/estado.json` |
+| Agentes que implementam e avaliam | `.claude/agents/` |
 
 ## Regras
 
