@@ -26,7 +26,7 @@ class ParceiroController extends Controller
         ]));
     }
 
-    public function comprar(Request $request, ComprarIngresso $compra, string $eventId): JsonResponse
+    public function comprar(Request $request, ComprarIngresso $compra, string $eventId = ''): JsonResponse
     {
         // Só o corpo em JSON conta. O input() também aceitaria formulário e parâmetros da URL.
         $dados = $request->json()->all();
@@ -64,7 +64,7 @@ class ParceiroController extends Controller
         ], 202);
     }
 
-    public function ingresso(string $ticketId): JsonResponse
+    public function ingresso(string $ticketId = ''): JsonResponse
     {
         $ingresso = $this->temByteNulo($ticketId) ? null : Ingresso::find($ticketId);
 

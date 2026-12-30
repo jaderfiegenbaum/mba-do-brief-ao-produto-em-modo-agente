@@ -75,6 +75,10 @@ class ApiDeParceirosTest extends TestCase
             $this->postJson('/api/partner/events/nao-existe/purchases', [], $cabecalhos),
             $this->getJson("/api/partner/tickets/{$ingresso->id}", $cabecalhos),
             $this->getJson('/api/partner/tickets/nao-existe', $cabecalhos),
+            $this->getJson('/api/partner/tickets/', $cabecalhos),
+            $this->getJson('/api/partner/tickets/%FF', $cabecalhos),
+            $this->postJson('/api/partner/events//purchases', [], $cabecalhos),
+            $this->postJson('/api/partner/events/%FF/purchases', [], $cabecalhos),
         ];
 
         foreach ($respostas as $resposta) {
@@ -192,7 +196,7 @@ class ApiDeParceirosTest extends TestCase
         $esgotado = Evento::factory()->publicado()->create(['lotacao' => 1]);
         Ingresso::factory()->for($esgotado)->create();
 
-        foreach (['evt_aaaaaaaaaaaa', 'nao-existe', $esgotado->id] as $id) {
+        foreach (['evt_aaaaaaaaaaaa', 'nao-existe', '', '%FF', $esgotado->id] as $id) {
             $this->comprar($id, [])->assertUnprocessable()->assertExactJson(['error' => 'invalid_request']);
         }
 
@@ -204,7 +208,10 @@ class ApiDeParceirosTest extends TestCase
         $cancelado = Evento::factory()->cancelado()->create(['lotacao' => 1]);
         Ingresso::factory()->for($cancelado)->create();
         $publicado = Evento::factory()->publicado()->create();
-        $ids = [$cancelado->id, 'evt_aaaaaaaaaaaa', '1', 'a%2Fb', strtoupper($publicado->id), $publicado->id.'%00'];
+        $ids = [
+            $cancelado->id, 'evt_aaaaaaaaaaaa', '', '1', 'a%2Fb', '%FF', 'abc%C3', 'a%2F%FF',
+            strtoupper($publicado->id), $publicado->id.'%00', $publicado->id.'%FF',
+        ];
 
         foreach ($ids as $id) {
             $this->comprar($id)->assertNotFound()->assertExactJson(['error' => 'event_not_available']);
@@ -262,10 +269,22 @@ class ApiDeParceirosTest extends TestCase
     {
         $ingresso = Ingresso::factory()->create();
 
-        foreach (['tkt_aaaaaaaaaaaa', '1', 'a%2Fb', $ingresso->id.'%00'] as $id) {
+        foreach (['tkt_aaaaaaaaaaaa', '', '1', 'a%2Fb', '%FF', 'abc%C3', $ingresso->id.'%00', $ingresso->id.'%FF'] as $id) {
             $this->getJson("/api/partner/tickets/{$id}")
                 ->assertNotFound()->assertExactJson(['error' => 'ticket_not_found']);
         }
+    }
+
+    public function test_corpo_grande_demais_responde_em_json_depois_de_conferir_a_chave(): void
+    {
+        $evento = Evento::factory()->publicado()->create();
+        $this->withServerVariables(['CONTENT_LENGTH' => 9_000_000]);
+
+        $this->comprar($evento->id)->assertUnprocessable()->assertExactJson(['error' => 'invalid_request']);
+
+        $this->withHeader('X-Api-Key', 'errada');
+        $this->comprar($evento->id)->assertUnauthorized()->assertExactJson(['error' => 'unauthorized']);
+        $this->assertDatabaseCount('ingressos', 0);
     }
 
     public function test_listagem_conta_as_vagas_em_uma_unica_consulta(): void
