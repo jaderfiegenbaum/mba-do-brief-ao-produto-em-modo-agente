@@ -46,7 +46,16 @@ class EventoController extends Controller
     {
         $evento = DB::transaction(function () use ($request, $id) {
             $evento = $this->travar($request, $id, 'Evento cancelado não pode ser editado.');
-            $evento->update($this->validar($request));
+            $dados = $this->validar($request);
+            $ocupadas = $evento->vagasOcupadas();
+
+            if ($dados['lotacao'] < $ocupadas) {
+                throw ValidationException::withMessages([
+                    'lotacao' => "A lotação não pode ser menor que as vagas já ocupadas ({$ocupadas}).",
+                ]);
+            }
+
+            $evento->update($dados);
 
             return $evento;
         });

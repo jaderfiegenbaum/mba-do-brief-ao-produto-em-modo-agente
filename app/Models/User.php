@@ -35,6 +35,12 @@ class User extends Authenticatable
         return $this->hasMany(Evento::class, 'organizador_id');
     }
 
+    /** Ingressos que a pessoa comprou. */
+    public function ingressos(): HasMany
+    {
+        return $this->hasMany(Ingresso::class, 'comprador_id');
+    }
+
     /**
      * Get the attributes that should be cast.
      *
