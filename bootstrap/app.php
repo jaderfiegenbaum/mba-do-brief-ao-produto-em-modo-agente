@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\RecusaTextoInvalido;
 use App\Http\Middleware\SomenteOrganizador;
+use App\Http\Middleware\SomenteParticipante;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
 use Illuminate\Foundation\Configuration\Middleware;
@@ -14,12 +15,17 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->alias(['organizador' => SomenteOrganizador::class]);
+        $middleware->alias([
+            'organizador' => SomenteOrganizador::class,
+            'participante' => SomenteParticipante::class,
+        ]);
         $middleware->web(append: [RecusaTextoInvalido::class]);
         $middleware->redirectGuestsTo('/entrar');
         $middleware->redirectUsersTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        // O número do cartão não vai para a sessão quando um formulário volta com erro.
+        $exceptions->dontFlash('cartao');
         $exceptions->shouldRenderJsonWhen(
             fn (Request $request) => $request->is('api/*') || $request->expectsJson(),
         );

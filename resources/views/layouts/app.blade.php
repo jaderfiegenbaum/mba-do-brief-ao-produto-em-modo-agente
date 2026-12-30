@@ -20,6 +20,8 @@
         @auth
             @if (auth()->user()->ehOrganizador())
                 <a href="{{ route('organizador') }}">Área do organizador</a>
+            @else
+                <a href="{{ route('meus-ingressos') }}">Meus ingressos</a>
             @endif
             <span>{{ auth()->user()->name }}</span>
             <form method="post" action="{{ route('sair') }}">@csrf<button>Sair</button></form>

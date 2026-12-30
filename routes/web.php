@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ContaController;
 use App\Http\Controllers\EventoController;
+use App\Http\Controllers\IngressoController;
 use App\Http\Controllers\VitrineController;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,11 @@ Route::middleware('guest')->group(function () {
 });
 
 Route::post('/sair', [ContaController::class, 'sair'])->middleware('auth')->name('sair');
+
+Route::middleware('participante')->group(function () {
+    Route::post('/eventos/{evento}/comprar', [IngressoController::class, 'comprar'])->name('comprar');
+    Route::get('/meus-ingressos', [IngressoController::class, 'lista'])->name('meus-ingressos');
+});
 
 Route::middleware('organizador')->prefix('organizador')->group(function () {
     Route::get('/', [EventoController::class, 'lista'])->name('organizador');

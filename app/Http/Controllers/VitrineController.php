@@ -10,12 +10,12 @@ class VitrineController extends Controller
     public function lista(): View
     {
         return view('vitrine', [
-            'eventos' => Evento::aVenda()->orderBy('inicio')->orderBy('id')->get(),
+            'eventos' => Evento::aVenda()->comVagas()->orderBy('inicio')->orderBy('id')->get(),
         ]);
     }
 
     public function evento(string $id): View
     {
-        return view('evento', ['evento' => Evento::aVenda()->findOrFail($id)]);
+        return view('evento', ['evento' => Evento::aVenda()->comVagas()->findOrFail($id)]);
     }
 }
